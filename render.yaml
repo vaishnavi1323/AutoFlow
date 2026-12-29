@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: autoflow-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: RUN_WORKER
+        value: "true"
+      - key: WORKER_CONCURRENCY
+        value: "5"
+      - key: RETRY_BACKOFF_MS
+        value: "5000"
+      - key: ALLOW_PRIVATE_URLS
+        value: "false"
+      - key: GEMINI_MODEL
+        value: gemini-flash-lite-latest
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: "AutoFlow <onboarding@resend.dev>"
