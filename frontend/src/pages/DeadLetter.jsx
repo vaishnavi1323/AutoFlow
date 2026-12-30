@@ -1,18 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AlertTriangle,
-  ExternalLink,
-  Loader2,
-  RefreshCw,
-  RotateCcw,
-  Sparkles,
-} from 'lucide-react';
+import { ExternalLink, Loader2, RefreshCw, RotateCcw, ShieldAlert, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { apiClient, getApiErrorMessage } from '../api/client';
-import { Navbar } from '../components/Navbar';
-import { StatusBadge } from '../components/StatusBadge';
-import { AiDiagnosisCard } from '../components/AiDiagnosisCard';
+import { AppShell } from '../components/layout/AppShell';
+import { StatusBadge } from '../components/common/StatusBadge';
+import { AiDiagnosisCard } from '../components/ai/AiDiagnosisCard';
 
 export function DeadLetter() {
   const [executions, setExecutions] = useState([]);
@@ -46,9 +39,9 @@ export function DeadLetter() {
         prev.map((e) => (e._id === execId ? { ...e, aiDiagnosis: res.data.aiDiagnosis } : e))
       );
       setCachedFlags((prev) => ({ ...prev, [execId]: res.data.cached }));
-      toast.success(res.data.cached ? 'Loaded cached AI diagnosis' : 'AI diagnosis complete');
+      toast.success(res.data.cached ? 'Loaded cached AI diagnosis' : 'AI Failure Doctor analysis ready');
     } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Failed to run AI Failure Doctor'));
+      toast.error(getApiErrorMessage(err, 'AI diagnosis failed'));
     } finally {
       setDiagnosingId(null);
     }
@@ -59,26 +52,25 @@ export function DeadLetter() {
     const stepOrder = exec.aiDiagnosis?.patchedStepOrder;
     const configPatch = exec.aiDiagnosis?.patchedActionConfig;
     if (!wfId || !stepOrder || !configPatch) return;
+    if (!window.confirm(`Apply this AI-suggested config patch to Step ${stepOrder}?`)) return;
 
     setApplyingId(exec._id);
     try {
-      await apiClient.patch(`/workflows/${wfId}/patch-step`, {
-        stepOrder,
-        configPatch,
-      });
-      toast.success(`Applied AI patch to Step ${stepOrder}! You can click Replay now.`);
+      await apiClient.patch(`/workflows/${wfId}/patch-step`, { stepOrder, configPatch });
+      toast.success(`Patch applied to Step ${stepOrder}. Review and click Replay when ready.`);
     } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Failed to apply AI patch'));
+      toast.error(getApiErrorMessage(err, 'Failed to apply patch'));
     } finally {
       setApplyingId(null);
     }
   };
 
   const handleReplay = async (execId) => {
+    if (!window.confirm('Re-enqueue this execution as a new MANUAL_REPLAY run?')) return;
     setReplayingId(execId);
     try {
       await apiClient.post(`/executions/${execId}/replay`);
-      toast.success('Replay queued in background worker!');
+      toast.success('Replay queued in BullMQ worker.');
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Failed to replay execution'));
     } finally {
@@ -87,44 +79,41 @@ export function DeadLetter() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/40">
-      <Navbar />
-
-      <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600">
-              <AlertTriangle className="h-5 w-5" />
+    <AppShell>
+      <div className="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-6 lg:p-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-af-copper/45 bg-af-petroleum text-[#C8F169]">
+              <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-                Dead-Letter Queue
-              </h1>
-              <p className="text-sm text-slate-500">
-                Permanently failed executions after 3 retries. Diagnose with AI, fix the issue, and replay.
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-af-copper">
+                Diagnostic Console • Dead-Letter Queue
+              </p>
+              <h1 className="mt-1 font-display text-3xl font-bold text-af-text">AI Failure Doctor</h1>
+              <p className="mt-1 text-sm text-af-muted">
+                Secrets are automatically redacted before Gemini inspects any failed execution. Nothing is auto-patched or replayed without your confirmation.
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={loadDlq}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
+          <button type="button" onClick={loadDlq} className="af-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium">
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh Queue
           </button>
         </div>
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+            <Loader2 className="h-6 w-6 animate-spin text-af-accent" />
           </div>
         ) : executions.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-16 text-center">
-            <p className="text-sm font-semibold text-slate-900">All clear — DLQ is empty</p>
-            <p className="mt-1 text-xs text-slate-500">
-              No workflow executions have exhausted their retry budget.
+          <div className="af-panel rounded-2xl px-6 py-20 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-af-border-strong bg-af-petroleum/50 text-[#C8F169]">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <p className="font-display text-lg font-semibold text-af-text">Zero DLQ failures</p>
+            <p className="mt-1 text-xs text-af-muted">
+              All workflows are operating within their retry budget.
             </p>
           </div>
         ) : (
@@ -137,25 +126,19 @@ export function DeadLetter() {
               const isReplaying = replayingId === exec._id;
 
               return (
-                <div
-                  key={exec._id}
-                  className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all duration-200 hover:border-zinc-950 hover:shadow-md"
-                >
+                <div key={exec._id} className="af-panel rounded-xl p-5">
                   <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="min-w-0 flex-1 space-y-1">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <StatusBadge status={exec.status} />
-                        <span className="text-sm font-semibold text-slate-900">{wfName}</span>
-                        <span className="font-mono text-xs text-slate-400">
-                          #{exec._id.slice(-8)}
-                        </span>
+                        <span className="font-display text-base font-semibold text-af-text">{wfName}</span>
+                        <span className="font-mono text-xs text-af-dim">#{exec._id.slice(-8)}</span>
                       </div>
-                      <p className="text-xs text-slate-500">
-                        Failed after {exec.attempts}/{exec.maxAttempts} attempts •{' '}
-                        {new Date(exec.completedAt || exec.createdAt).toLocaleString()}
+                      <p className="font-mono text-[11px] text-af-dim">
+                        Exhausted {exec.attempts}/{exec.maxAttempts} attempts • {new Date(exec.completedAt || exec.createdAt).toLocaleString()}
                       </p>
                       {exec.errorMessage && (
-                        <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 font-mono text-xs text-red-800">
+                        <p className="mt-2 rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 font-mono text-xs text-red-400">
                           {exec.errorMessage}
                         </p>
                       )}
@@ -163,44 +146,39 @@ export function DeadLetter() {
 
                     <div className="flex flex-wrap items-center gap-2">
                       {wfId && (
-                        <Link
-                          to={`/workflows/${wfId}/executions`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          Logs
+                        <Link to={`/workflows/${wfId}/executions`} className="af-btn-secondary inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium">
+                          <ExternalLink className="h-3.5 w-3.5" /> Logs
                         </Link>
                       )}
                       <button
                         type="button"
                         onClick={() => handleDiagnose(exec._id)}
                         disabled={isDiagnosing}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-af-copper/50 bg-af-copper/15 px-3 py-1.5 text-xs font-semibold text-af-text transition hover:bg-af-copper/25 disabled:opacity-60"
                       >
-                        {isDiagnosing ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Sparkles className="h-3.5 w-3.5" />
-                        )}
-                        {exec.aiDiagnosis?.rootCause ? 'View Diagnosis' : 'Diagnose with AI'}
+                        {isDiagnosing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5 text-af-copper" />}
+                        {isDiagnosing ? 'Analyzing...' : exec.aiDiagnosis?.rootCause ? 'View Diagnosis' : 'Diagnose with AI'}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleReplay(exec._id)}
                         disabled={isReplaying}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
+                        className="af-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs disabled:opacity-60"
                       >
-                        {isReplaying ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <RotateCcw className="h-3.5 w-3.5" />
-                        )}
+                        {isReplaying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
                         Replay
                       </button>
                     </div>
                   </div>
 
-                  {exec.aiDiagnosis?.rootCause && (
+                  {isDiagnosing && (
+                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-af-border-strong bg-af-petroleum/40 px-4 py-3 font-mono text-xs text-[#C8F169]">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Scrubbing secrets → Inspecting step logs → Querying Gemini Failure Doctor...
+                    </div>
+                  )}
+
+                  {exec.aiDiagnosis?.rootCause && !isDiagnosing && (
                     <div className="mt-4">
                       <AiDiagnosisCard
                         diagnosis={exec.aiDiagnosis}
@@ -215,7 +193,7 @@ export function DeadLetter() {
             })}
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

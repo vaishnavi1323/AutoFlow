@@ -1,81 +1,64 @@
 import { Handle, Position } from '@xyflow/react';
 import { Globe, Mail, Timer } from 'lucide-react';
 
-const ACTION_META = {
-  HTTP_REQUEST: {
-    icon: Globe,
-    box: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    label: 'HTTP Request',
-  },
-  SEND_EMAIL: {
-    icon: Mail,
-    box: 'border-amber-200 bg-amber-50 text-amber-700',
-    label: 'Send Email',
-  },
-  DELAY: {
-    icon: Timer,
-    box: 'border-sky-200 bg-sky-50 text-sky-700',
-    label: 'Delay',
-  },
+const META = {
+  HTTP_REQUEST: { icon: Globe, code: 'HTTP', label: 'HTTP Request', dot: 'bg-af-accent' },
+  SEND_EMAIL: { icon: Mail, code: 'MAIL', label: 'Send Email', dot: 'bg-af-copper' },
+  DELAY: { icon: Timer, code: 'WAIT', label: 'Delay Timer', dot: 'bg-af-muted' },
 };
 
 function getSubtitle(actionType, config) {
   if (!config) return 'Click to configure';
-  if (actionType === 'HTTP_REQUEST') {
-    return `${config.method || 'POST'} ${config.url || 'No URL'}`;
-  }
-  if (actionType === 'SEND_EMAIL') {
-    return config.to ? `To: ${config.to}` : 'No recipient';
-  }
-  if (actionType === 'DELAY') {
-    return `Wait ${config.delaySeconds || 1}s`;
-  }
+  if (actionType === 'HTTP_REQUEST') return `${config.method || 'POST'} ${config.url || 'No URL'}`;
+  if (actionType === 'SEND_EMAIL') return config.to ? `To: ${config.to}` : 'No recipient';
+  if (actionType === 'DELAY') return `Pause ${config.delaySeconds || 1}s`;
   return 'Action step';
 }
 
 export function ActionNode({ data, selected }) {
-  const meta = ACTION_META[data.actionType] || ACTION_META.HTTP_REQUEST;
+  const meta = META[data.actionType] || META.HTTP_REQUEST;
   const Icon = meta.icon;
 
   return (
     <div
-      className={`cursor-black min-w-[240px] max-w-[270px] rounded-2xl border bg-white px-4 py-3.5 shadow-sm transition-all duration-150 hover:border-zinc-900 hover:shadow-md ${
-        selected ? 'border-zinc-950 ring-2 ring-zinc-950/10' : 'border-zinc-200'
+      className={`min-w-[252px] max-w-[280px] overflow-hidden rounded-lg border bg-af-surface shadow-af-card transition ${
+        selected
+          ? 'border-af-accent ring-1 ring-af-accent/40'
+          : 'border-af-border hover:border-af-border-strong'
       }`}
     >
       <Handle type="target" position={Position.Left} />
 
-      <div className="flex items-center gap-3">
-        <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${meta.box}`}
-        >
-          <Icon className="h-4 w-4" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
-              {meta.label}
-            </p>
-            {data.stepOrder ? (
-              <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-700">
-                Step {data.stepOrder}
-              </span>
-            ) : (
-              <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
-                Unlinked
-              </span>
-            )}
-          </div>
-          <p className="truncate text-sm font-semibold text-zinc-950">
-            {data.label || meta.label}
-          </p>
-        </div>
+      <div className="flex items-center justify-between border-b border-af-border bg-af-elevated/70 px-3 py-1.5">
+        <span className="flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-af-muted">
+          <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+          ACT • {meta.code}
+        </span>
+        {data.stepOrder ? (
+          <span className="font-mono text-[9px] font-semibold text-af-accent">
+            STEP 0{data.stepOrder}
+          </span>
+        ) : (
+          <span className="font-mono text-[9px] font-semibold text-amber-500">
+            UNLINKED
+          </span>
+        )}
       </div>
 
-      <div className="mt-3 border-t border-zinc-100 pt-2">
-        <p className="truncate font-mono text-[11px] text-zinc-500">
-          {getSubtitle(data.actionType, data.config)}
-        </p>
+      <div className="p-3.5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-af-border bg-af-bg text-af-text">
+            <Icon className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-sm font-semibold text-af-text">
+              {data.label || meta.label}
+            </p>
+            <p className="mt-0.5 truncate font-mono text-[10px] text-af-muted">
+              {getSubtitle(data.actionType, data.config)}
+            </p>
+          </div>
+        </div>
       </div>
 
       <Handle type="source" position={Position.Right} />

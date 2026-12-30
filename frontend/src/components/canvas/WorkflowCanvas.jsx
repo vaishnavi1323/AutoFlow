@@ -10,6 +10,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { TriggerNode } from './TriggerNode';
 import { ActionNode } from './ActionNode';
+import { useTheme } from '../../context/ThemeContext';
 
 const nodeTypes = {
   trigger: TriggerNode,
@@ -26,6 +27,7 @@ export function WorkflowCanvas({
   onSelectNode,
 }) {
   const { screenToFlowPosition } = useReactFlow();
+  const { isDark } = useTheme();
 
   const handleDragOver = useCallback((event) => {
     event.preventDefault();
@@ -37,13 +39,9 @@ export function WorkflowCanvas({
       event.preventDefault();
       const raw = event.dataTransfer.getData('application/autoflow-node');
       if (!raw) return;
-
       try {
         const { nodeType, subType } = JSON.parse(raw);
-        const position = screenToFlowPosition({
-          x: event.clientX,
-          y: event.clientY,
-        });
+        const position = screenToFlowPosition({ x: event.clientX, y: event.clientY });
         onDropNode(nodeType, subType, position);
       } catch {
         // Ignore invalid drops
@@ -53,7 +51,7 @@ export function WorkflowCanvas({
   );
 
   return (
-    <div className="h-full w-full bg-white">
+    <div className="h-full w-full bg-af-bg">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -66,17 +64,29 @@ export function WorkflowCanvas({
         onNodeClick={(_evt, node) => onSelectNode(node.id)}
         onPaneClick={() => onSelectNode(null)}
         fitView
-        fitViewOptions={{ padding: 0.3 }}
+        fitViewOptions={{ padding: 0.32 }}
         deleteKeyCode={['Backspace', 'Delete']}
-        defaultEdgeOptions={{ animated: true, style: { stroke: '#64748b', strokeWidth: 2 } }}
+        defaultEdgeOptions={{
+          animated: true,
+          style: { stroke: isDark ? '#C8F169' : '#243C35', strokeWidth: 2.2 },
+        }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={18} size={1.2} color="#cbd5e1" />
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={22}
+          size={1.4}
+          color={isDark ? 'rgba(200,241,105,0.16)' : 'rgba(36,60,53,0.18)'}
+        />
         <Controls position="bottom-left" />
         <MiniMap
           position="bottom-right"
-          nodeColor={(n) => (n.type === 'trigger' ? '#3b82f6' : '#64748b')}
-          maskColor="rgba(248, 250, 252, 0.7)"
-          style={{ border: '1px solid #e2e8f0', borderRadius: 8 }}
+          nodeColor={(n) => (n.type === 'trigger' ? (isDark ? '#C8F169' : '#243C35') : '#B87352')}
+          maskColor={isDark ? 'rgba(16,17,20,0.72)' : 'rgba(242,240,233,0.75)'}
+          style={{
+            backgroundColor: isDark ? '#15171B' : '#FBFAF6',
+            border: isDark ? '1px solid rgba(234,232,222,0.12)' : '1px solid rgba(32,36,33,0.16)',
+            borderRadius: 10,
+          }}
         />
       </ReactFlow>
     </div>

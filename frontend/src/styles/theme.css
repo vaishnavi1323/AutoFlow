@@ -1,0 +1,277 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   AUTOFLOW DESIGN SYSTEM — EDITORIAL PRECISION
+   Restrained neutral canvas (90%), structural slate/forest (7%), crisp accent (3%)
+   ============================================================================ */
+
+:root,
+html[data-theme='dark'] {
+  --af-bg: #0c0d10;
+  --af-surface: #121418;
+  --af-elevated: #181b20;
+  --af-panel: #0f1115;
+  --af-petroleum: #142624;
+  --af-border: rgba(234, 232, 222, 0.085);
+  --af-border-strong: rgba(234, 232, 222, 0.18);
+  --af-text: #ebe9e1;
+  --af-muted: #98a0a5;
+  --af-dim: #666e74;
+  --af-accent: #c8f169;
+  --af-accent-fg: #0c0d10;
+  --af-copper: #b87352;
+  --af-grid: rgba(234, 232, 222, 0.032);
+  --af-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --af-shadow-glow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color-scheme: dark;
+}
+
+html[data-theme='light'] {
+  --af-bg: #f4f2ec;
+  --af-surface: #faf9f5;
+  --af-elevated: #ffffff;
+  --af-panel: #eceae2;
+  --af-petroleum: #1e332d;
+  --af-border: rgba(32, 36, 33, 0.10);
+  --af-border-strong: rgba(32, 36, 33, 0.22);
+  --af-text: #1c201d;
+  --af-muted: #525954;
+  --af-dim: #78807a;
+  --af-accent: #95ad38;
+  --af-accent-fg: #141714;
+  --af-copper: #a85f44;
+  --af-grid: rgba(32, 36, 33, 0.045);
+  --af-shadow-card: 0 1px 2px rgba(28, 32, 29, 0.05), 0 8px 24px rgba(28, 32, 29, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --af-shadow-glow: 0 1px 2px rgba(28, 32, 29, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    height: 100%;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--af-bg);
+    color: var(--af-text);
+    overflow-x: hidden;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 240ms ease, color 240ms ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.028em;
+  }
+
+  ::selection {
+    background-color: var(--af-accent);
+    color: var(--af-accent-fg);
+  }
+}
+
+/* Subtle architectural grid canvas (no loud radial neon) */
+.af-canvas-bg {
+  background-color: var(--af-bg);
+  background-image:
+    radial-gradient(ellipse 65% 48% at 70% 18%, rgba(20, 38, 36, 0.36), transparent 68%),
+    linear-gradient(var(--af-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--af-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 72px 72px, 72px 72px;
+}
+
+html[data-theme='light'] .af-canvas-bg {
+  background-image:
+    radial-gradient(ellipse 65% 48% at 72% 16%, rgba(30, 51, 45, 0.045), transparent 68%),
+    linear-gradient(var(--af-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--af-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 72px 72px, 72px 72px;
+}
+
+/* Solid tactile panels with razor-sharp 1px hairline border */
+.af-panel {
+  background-color: var(--af-surface);
+  border: 1px solid var(--af-border);
+  box-shadow: var(--af-shadow-card);
+  transition: border-color 160ms ease, background-color 200ms ease;
+}
+
+.af-panel-glass {
+  background: color-mix(in srgb, var(--af-surface) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--af-border-strong);
+  box-shadow: var(--af-shadow-card);
+}
+
+/* Restrained, crisp primary button — zero gaudy neon glow */
+.af-btn-primary {
+  background-color: var(--af-accent);
+  color: var(--af-accent-fg);
+  font-weight: 600;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: var(--af-shadow-glow);
+  transition: filter 140ms ease, transform 140ms ease;
+}
+
+.af-btn-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-0.5px);
+}
+
+.af-btn-primary:active {
+  transform: translateY(0);
+}
+
+.af-btn-secondary {
+  background-color: var(--af-elevated);
+  color: var(--af-text);
+  border: 1px solid var(--af-border);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.af-btn-secondary:hover {
+  border-color: var(--af-border-strong);
+  background-color: color-mix(in srgb, var(--af-text) 5%, var(--af-elevated));
+}
+
+.af-input {
+  background-color: var(--af-bg);
+  color: var(--af-text);
+  border: 1px solid var(--af-border);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.af-input::placeholder {
+  color: var(--af-dim);
+}
+
+.af-input:focus {
+  outline: none;
+  border-color: var(--af-border-strong);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--af-accent) 22%, transparent);
+}
+
+/* Hairline scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--af-border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--af-muted);
+}
+
+/* React Flow Precision Controls */
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--af-surface);
+  background-color: var(--af-accent);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.react-flow__handle:hover {
+  transform: scale(1.28);
+  background-color: var(--af-copper);
+}
+
+.react-flow__edge-path {
+  stroke: var(--af-border-strong);
+  stroke-width: 2;
+  transition: stroke 140ms ease;
+}
+
+.react-flow__edge:hover .react-flow__edge-path,
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--af-accent);
+  stroke-width: 2.4;
+}
+
+.react-flow__controls {
+  background: var(--af-surface);
+  border: 1px solid var(--af-border);
+  border-radius: 0.625rem;
+  box-shadow: var(--af-shadow-card);
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: transparent;
+  border-bottom: 1px solid var(--af-border);
+  color: var(--af-muted);
+  fill: var(--af-muted);
+}
+
+.react-flow__controls-button:hover {
+  background: var(--af-elevated);
+  color: var(--af-text);
+  fill: var(--af-text);
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+/* Live Ambient Flow & Flowchart Stream Animations */
+@keyframes afDashStream {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes afPulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.af-flow-line {
+  stroke-dasharray: 8 10;
+  animation: afDashStream 1.8s linear infinite;
+}
+
+.af-flow-line-slow {
+  stroke-dasharray: 10 14;
+  animation: afDashStream 4.2s linear infinite;
+}
+
+.af-pulse-ring {
+  animation: afPulseRing 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

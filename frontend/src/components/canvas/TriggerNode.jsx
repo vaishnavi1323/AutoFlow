@@ -7,36 +7,34 @@ export function TriggerNode({ data, selected }) {
 
   return (
     <div
-      className={`cursor-black min-w-[235px] rounded-2xl border bg-white px-4 py-3.5 shadow-sm transition-all duration-150 hover:border-zinc-900 hover:shadow-md ${
-        selected ? 'border-zinc-950 ring-2 ring-zinc-950/10' : 'border-zinc-200'
+      className={`min-w-[252px] overflow-hidden rounded-lg border bg-af-surface shadow-af-card transition ${
+        selected
+          ? 'border-af-accent ring-1 ring-af-accent/40'
+          : 'border-af-border hover:border-af-border-strong'
       }`}
     >
-      <div className="flex items-center gap-3">
-        <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-            isSchedule
-              ? 'border-violet-200 bg-violet-50 text-violet-700'
-              : 'border-blue-200 bg-blue-50 text-blue-700'
-          }`}
-        >
-          <Icon className="h-4 w-4" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
-            Trigger
-          </p>
-          <p className="truncate text-sm font-semibold text-zinc-950">
-            {data.label || (isSchedule ? 'Schedule' : 'Webhook')}
-          </p>
-        </div>
+      <div className="flex items-center justify-between border-b border-af-border bg-af-elevated/70 px-3 py-1.5">
+        <span className="flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-af-text">
+          <span className="h-1.5 w-1.5 rounded-full bg-af-accent" />
+          TRG • {isSchedule ? 'SCHEDULE' : 'WEBHOOK'}
+        </span>
+        <span className="font-mono text-[9px] text-af-dim">ENTRY</span>
       </div>
 
-      <div className="mt-3 border-t border-zinc-100 pt-2 text-[11px] text-zinc-500">
-        {isSchedule ? (
-          <span className="font-mono">{data.config?.cronExpression || 'No cron set'}</span>
-        ) : (
-          <span>HMAC-SHA256 verified POST</span>
-        )}
+      <div className="p-3.5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-af-border bg-af-bg text-af-text">
+            <Icon className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-sm font-semibold text-af-text">
+              {data.label || (isSchedule ? 'Scheduled Trigger' : 'Webhook Trigger')}
+            </p>
+            <p className="mt-0.5 truncate font-mono text-[10px] text-af-muted">
+              {isSchedule ? data.config?.cronExpression || 'No cron set' : 'POST • HMAC-SHA256'}
+            </p>
+          </div>
+        </div>
       </div>
 
       <Handle type="source" position={Position.Right} />
